@@ -405,7 +405,7 @@ progress{width:100%;height:8px;margin-top:10px;accent-color:var(--rosa2)}
       <div class="tarjeta">
         <h2>🎬 Videos del modo Netflix</h2>
         <p style="font-size:13px;color:#9f86c9;line-height:1.6;margin:0 0 10px">
-          Se guardan en <b>Backblaze B2</b> y se ven con reproductor Vidstack estilo Netflix.
+          Se guardan en <b>nuestro servidor</b> y se ven con reproductor Vidstack estilo Netflix.
           El nombre del archivo se usa como título. Formatos: mp4, webm, mov, mkv, avi, m3u8, mpd y más.
           Los mayores de 200 MB se suben por partes automáticamente (hasta 10 TB por archivo).
         </p>
@@ -463,7 +463,7 @@ progress{width:100%;height:8px;margin-top:10px;accent-color:var(--rosa2)}
     <div class="tarjeta">
       <h2>📸 Fotos de la galaxia</h2>
       <p style="font-size:13px;color:#9f86c9;line-height:1.6;margin:0 0 10px">
-        Se convierten solas a <b>WebP</b> antes de subirse (cargan mucho más rápido) y van a Backblaze.
+        Se convierten solas a <b>WebP</b> antes de subirse (cargan mucho más rápido) y se guardan en nuestro servidor.
         Sin límite de cantidad — puedes seleccionar todas las que quieras.
       </p>
       <div id="zonaDrop">Arrastra tus fotos aquí o haz clic para elegirlas<br><small>(las que quieras, se optimizan solas)</small></div>
@@ -642,7 +642,7 @@ $("btnSalir").addEventListener("click", async () => { await sb.auth.signOut(); v
 
 /* ---------- CONFIG ---------- */
 /* las mismas listas que trae la página de fábrica (para prellenar el panel) */
-const MUSICA_POR_DEFECTO = "https://f005.backblazeb2.com/file/jenifferbragg/musica/galaxia.mp3";
+const MUSICA_POR_DEFECTO = "https://www.jenifferbragg.com/archivos/musica/galaxia.mp3";
 const FRASES_DE_FABRICA = [
   "Te amo","JENIFFER","Nosotros","Tu risa","Nuestra galaxia",
   "979 fotos","Desde 2025","Equipo de dos","Más por venir","Sin final"
@@ -675,7 +675,7 @@ let META = {};               // { fileName: { orden: 0, terminada: false } }
 
 async function cargarConfig() {
   const { data } = await sb.from("galaxia_config").select("data").eq("id", 1).maybeSingle();
-  const d = (data && data.data) || {};
+  const d = window.galaxiaArreglar((data && data.data) || {});
   CONFIG_DATA = d;
   META = d.videosMeta || {};
   seccionesCerradas = d.panelSecciones || {};
@@ -916,7 +916,7 @@ async function cargarFotos() {
   let j;
   try { j = await pedirJSON("/api/archivos?carpeta=fotos&t=" + Date.now()); }
   catch (e) { return aviso("No se pudieron cargar las fotos: " + e.message, "error"); }
-  if (j.error) return aviso("Backblaze: " + j.error, "error");
+  if (j.error) return aviso("Servidor: " + j.error, "error");
   FOTOS_LISTA = j.archivos || [];
   fotosPintadas = 0;
   grid.innerHTML = "";
@@ -1099,6 +1099,8 @@ async function sha1De(blob) {
 /* De la URL de Backblaze saca la ruta dentro del bucket:
    …/file/<bucket>/videos/xxx.mp4  →  videos/xxx.mp4 */
 function claveDesdeUrl(url) {
+  // servidor propio: …/archivos/videos/xxx.mp4  →  videos/xxx.mp4
+  if (String(url || "").indexOf("/archivos/") >= 0) return String(url).split("/archivos/")[1].split(/[?#]/)[0].split("/").map(decodeURIComponent).join("/");
   const partes = (String(url || "").split("/file/")[1] || "").split("/");
   partes.shift();                                  // quitar el nombre del bucket
   return partes.map(decodeURIComponent).join("/");

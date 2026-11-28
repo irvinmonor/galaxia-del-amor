@@ -13,20 +13,13 @@ Desde el panel puedes, sin tocar código:
 - Activar/desactivar la música y cambiar la canción
 - Cambiar tu correo y contraseña de admin
 
-## 🎬 Videos en Backblaze B2
+## 🖥️ Dónde vive (desde 27-nov-2026)
 
-Los videos del modo Netflix se guardan en Backblaze B2 y se reproducen con **Vidstack**
-(tema Netflix). Requiere estas variables de entorno en Vercel → Settings → Environment Variables:
-
-| Variable | Dónde sacarla |
-|---|---|
-| `B2_KEY_ID` | Backblaze → Application Keys → keyID |
-| `B2_APP_KEY` | Backblaze → Application Keys → applicationKey |
-| `B2_BUCKET_ID` | Backblaze → Buckets → bucketId |
-| `B2_BUCKET_NAME` | nombre del bucket (debe ser **público**) |
-
-Las funciones en `api/` firman las subidas: solo responden con sesión de admin válida,
-así que la clave secreta nunca sale del servidor.
+Ya no usa Vercel ni Backblaze. Todo corre en el servidor propio (srv1):
+- Código: este repo clonado en `/srv/jenifferbragg/repo`, contenedor `goide-jenifferbragg` (`node servidor/server.mjs`, puerto 3400).
+- Fotos, películas, portadas, subtítulos y música: `/srv/jenifferbragg/archivos` (los sirve nginx en `/archivos/…`).
+- Las funciones de `api/` guardan en ese disco y solo aceptan subidas con sesión de admin (Supabase).
+- Para publicar un cambio: `git push` y en el servidor `sh /srv/jenifferbragg/repo/servidor/actualizar.sh`.
 
 ## ⚙️ Configuración inicial (una sola vez)
 

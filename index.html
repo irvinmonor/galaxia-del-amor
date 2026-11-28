@@ -590,7 +590,7 @@ const DEFAULTS = {
   flixEtiqueta: "Películas",
   fondoPortada: "",   // URL de imagen de fondo para la portada (vacío = tema oscuro)
   musicaActiva: true,
-  musicaUrl: "https://f005.backblazeb2.com/file/jenifferbragg/musica/galaxia.mp3",
+  musicaUrl: "https://www.jenifferbragg.com/archivos/musica/galaxia.mp3",
   nombre: "JENIFFER",
   tituloIntro: "Para Ti, Jeniffer 💖",
   subtituloIntro: "Hice una galaxia entera solo para ti…\nporque ni todo el universo alcanza para decirte cuánto te amo.",
@@ -652,6 +652,7 @@ let SB = null;        // cliente de Supabase, para la sala compartida
         sb.from("galaxia_config").select("data").eq("id", 1).maybeSingle(),
         sb.auth.getSession()
       ]);
+      if (cfgRes.data && cfgRes.data.data) cfgRes.data.data = window.galaxiaArreglar(cfgRes.data.data);
       ES_ADMIN = !!(sesRes.data && sesRes.data.session);
       if (cfgRes.data && cfgRes.data.data && Object.keys(cfgRes.data.data).length) {
         CONFIG = Object.assign({}, DEFAULTS, cfgRes.data.data);
@@ -828,7 +829,7 @@ async function traerDatosFrescos() {
   const nuevo = { cfg: null, videos: null };
   if (SB) {
     const r = await SB.from("galaxia_config").select("data").eq("id", 1).maybeSingle();
-    if (r && r.data && r.data.data) nuevo.cfg = r.data.data;
+    if (r && r.data && r.data.data) nuevo.cfg = window.galaxiaArreglar(r.data.data);
   }
   const rv = await fetch("/api/archivos?carpeta=videos&t=" + Date.now(), { cache: "no-store" });
   if (rv.ok) nuevo.videos = (await rv.json()).archivos || [];
